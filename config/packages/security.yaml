@@ -16,9 +16,15 @@ security:
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
         # #############################################################
+        # Aucune verification sur les routes permettant l'inscription.
+        auth_public_api:
+            pattern: ^/api/auth/(identify|verify-code|verify-link|resend-code)
+            stateless: true
+            security: false
+
         # Firewall pour l'API login
         login_api:
-            pattern: ^/api/(login_check|token/refresh)
+            pattern: ^/api/(login_check)
             stateless: true
             # jwt: ~
             json_login:
@@ -27,8 +33,6 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
-            refresh_jwt:
-                check_path: /api/token/refresh
             # Verifie si le compte de l'utilisateur est activé'.'
             user_checker: Habeuk\HbkSymfony\Security\UserChecker
             # Pour le développement, on peut laisser sans authentification
@@ -58,12 +62,19 @@ security:
         api:
             pattern: ^/api
             stateless: true
+            entry_point: jwt
             jwt: ~
             # Verifie si le compte de l'utilisateur est activé'.'
             user_checker: Habeuk\HbkSymfony\Security\UserChecker
+            # refresh token
+            refresh_jwt:
+                check_path: /api/token/refresh
+                invalidate_token_on_logout: true
             # deconnexion.
             logout:
                 path: api_token_invalidate
+                delete_cookies: ['refresh_token']
+                clear_site_data: ['cookies', 'storage']
 
         # #############################################################
         main:
@@ -91,6 +102,7 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
+        - { path: ^/api/auth/(identify|verify-code|verify-link|resend-code), roles: PUBLIC_ACCESS }
         - { path: ^/api/user/register, roles: PUBLIC_ACCESS }
         - { path: ^/api/form-fields/User/create, roles: PUBLIC_ACCESS }
         # - { path: ^/admin, roles: ROLE_ADMIN }

@@ -1198,16 +1198,16 @@
         },
         {
             "name": "gesdinet/jwt-refresh-token-bundle",
-            "version": "v3.2.0",
+            "version": "v3.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markitosgv/JWTRefreshTokenBundle.git",
-                "reference": "4d8f7bc258e483f74b8f5c79c7d9c81d2fa3f9d5"
+                "reference": "973f3e662192ad0ec6c1b0093b63b2242ea20def"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markitosgv/JWTRefreshTokenBundle/zipball/4d8f7bc258e483f74b8f5c79c7d9c81d2fa3f9d5",
-                "reference": "4d8f7bc258e483f74b8f5c79c7d9c81d2fa3f9d5",
+                "url": "https://api.github.com/repos/markitosgv/JWTRefreshTokenBundle/zipball/973f3e662192ad0ec6c1b0093b63b2242ea20def",
+                "reference": "973f3e662192ad0ec6c1b0093b63b2242ea20def",
                 "shasum": ""
             },
             "require": {
@@ -1287,9 +1287,9 @@
             ],
             "support": {
                 "issues": "https://github.com/markitosgv/JWTRefreshTokenBundle/issues",
-                "source": "https://github.com/markitosgv/JWTRefreshTokenBundle/tree/v3.2.0"
+                "source": "https://github.com/markitosgv/JWTRefreshTokenBundle/tree/v3.2.1"
             },
-            "time": "2026-12-06T03:24:43+00:00"
+            "time": "2026-12-07T08:34:11+00:00"
         },
         {
             "name": "habeuk/ai-agent-bundle",
