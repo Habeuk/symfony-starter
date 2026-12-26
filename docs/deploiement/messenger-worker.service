@@ -1,0 +1,47 @@
+# Worker Messenger (file « async ») : envoi des e-mails et autres traitements différés.
+#
+# Dans le starter, config/packages/messenger.yaml envoie les e-mails (SendEmailMessage) sur la
+# file « async » : sans ce worker, les e-mails d'activation et de suspension restent en attente.
+#
+# À adapter avant installation : <PROJET> (nom court), <CHEMIN> (dossier du projet Symfony),
+# utilisateur et groupe, dossiers en écriture.
+#
+# Installation :
+#   sudo cp docs/deploiement/messenger-worker.service /etc/systemd/system/<PROJET>-worker.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now <PROJET>-worker
+# Après chaque déploiement (le code est chargé au démarrage) :
+#   sudo systemctl restart <PROJET>-worker
+# Journal : journalctl -u <PROJET>-worker -f
+# Messages en échec : php bin/console messenger:failed:show / messenger:failed:retry
+[Unit]
+Description=<PROJET> — worker Messenger (file async)
+After=network.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+User=www-data
+Group=www-data
+WorkingDirectory=<CHEMIN>
+Environment=APP_ENV=prod
+# Redémarrage toutes les heures pour libérer la mémoire (systemd le relance aussitôt).
+ExecStart=/usr/bin/php bin/console messenger:consume async --time-limit=3600 --memory-limit=256M
+
+MemoryMax=512M
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# var : cache et journaux. Ajouter public/uploads si un traitement écrit des fichiers.
+ReadWritePaths=<CHEMIN>/var
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=<PROJET>-worker
+
+[Install]
+WantedBy=multi-user.target

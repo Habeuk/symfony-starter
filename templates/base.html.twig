@@ -9,6 +9,9 @@
 
         <link rel="icon" href="{{ asset('favicon.ico') }}">
 
+        {# Balises propres à la page : description, lien canonique, Open Graph… #}
+        {% block head_meta %}{% endblock %}
+
         {% block stylesheets %}
             {{ reprise_entry_link_tags('app') }}
         {% endblock %}
@@ -21,7 +24,8 @@
         {% endif %}
     </head>
 
-    <body>
+    {# page_id : identifiant de la page (data-page), pour cibler un script ou un style. #}
+    <body data-page="{% block page_id %}{% endblock %}">
         {% block body %}{% endblock %}
 
         {% block javascripts %}

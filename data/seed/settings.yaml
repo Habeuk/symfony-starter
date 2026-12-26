@@ -1,0 +1,8 @@
+# Réglages de l'instance (entité SettingsApp, une seule ligne).
+# Importé par : php bin/console app:seed:settings [--dry-run]
+# Ignoré si des réglages existent déjà en base (valeurs de l'administration conservées).
+# Un réglage absent prend sa valeur par défaut (paramètres app.default_* de config/services.yaml).
+settings:
+  uuid: "9cfdebe6-acdd-43b8-a898-31110a1d7722"
+  # Code ISO 4217 de la devise (3 lettres).
+  currency: "XAF"

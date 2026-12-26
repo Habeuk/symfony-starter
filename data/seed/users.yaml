@@ -1,0 +1,41 @@
+# Comptes de test créés par : php bin/console app:seed:users [--dry-run]   (refusé en production)
+#
+# ⚠ Comptes JETABLES avec mots de passe en clair : à supprimer avant toute mise en production.
+#   Remplacez les mots de passe d'exemple dans chaque projet.
+#
+# - uuid : identifiant stable et obligatoire (UUID v4, unique). Un compte dont l'uuid existe
+#   déjà est ignoré sans être modifié (mot de passe compris). Ne jamais modifier un uuid.
+# - email : obligatoire, unique. Domaine @example.test : réservé, aucun e-mail n'y est livré.
+# - password : obligatoire, 8 caractères minimum.
+# - phone, firstName, lastName : facultatifs.
+# - roles : défaut [ROLE_USER] (ROLE_USER est toujours ajouté). Valeurs : App\Enum\Role.
+# - verified : compte activé (défaut true ; false = comme un compte qui n'a pas cliqué sur le lien).
+# - status : défaut true.
+# - Le compte super-administrateur n'est pas ici : il se crée avec app:create-admin.
+#
+# Pour rattacher un contenu seedé à l'un de ces comptes : owner: <uuid> (App\Seed\SeedUserResolver).
+
+users:
+  # Modérateur : accès de modération, sans administration.
+  - uuid: 033df48e-79e6-4bc0-b4b9-93a43cc50185
+    email: moderateur@example.test
+    password: "Moderateur-2026"
+    firstName: "Mireille"
+    lastName: "Ngo"
+    roles: [ROLE_USER, ROLE_MODERATOR]
+
+  # Membre : compte ordinaire.
+  - uuid: 4a16e826-fc2b-476e-a1f3-03e6118d04ee
+    email: membre@example.test
+    password: "Membre-2026"
+    phone: "+237 699 000 002"
+    firstName: "Paul"
+    lastName: "Etoa"
+
+  # Compte non activé : la connexion est refusée tant que le lien n'est pas validé.
+  - uuid: 2f92c01d-11b1-4f7d-97bd-ff872ea29721
+    email: non-active@example.test
+    password: "NonActive-2026"
+    firstName: "Awa"
+    lastName: "Diallo"
+    verified: false

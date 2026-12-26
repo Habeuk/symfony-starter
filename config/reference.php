@@ -1662,9 +1662,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     ...<string, mixed>
  * }
+ * @psalm-type FileUploaderConfig = array{
+ *     profiles?: array<string, array{ // Default: []
+ *         max_size?: scalar|Param|null, // Taille maximale : 500k, 3M, 1G (unités décimales).
+ *         mime_types?: list<scalar|Param|null>,
+ *         private?: bool|Param, // Fichier privé : propriétaire obligatoire. // Default: false
+ *         options?: mixed, // Options libres transmises aux écouteurs de FileUploadEvent. // Default: []
+ *     }>,
+ * }
  * @psalm-type UrlAliasConfig = array{
  *     alias_max_attempts?: int|Param, // Nombre maximum de tentatives lors de la generation d'une URL unique. // Default: 100
- *     alias_controller?: scalar|Param|null, // Controleur de resolution d'un chemin vers une entite (route catch-all). // Default: null
+ *     canonical_routes?: array<string, scalar|Param|null>,
  * }
  * @psalm-type HbkSymfonyConfig = array{
  *     role_class?: scalar|Param|null, // FQCN de la classe implémentant RoleInterface // Default: "App\\Enum\\Role"
@@ -2360,6 +2368,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     monolog?: MonologConfig,
  *     vich_uploader?: VichUploaderConfig,
  *     liip_imagine?: LiipImagineConfig,
+ *     file_uploader?: FileUploaderConfig,
  *     url_alias?: UrlAliasConfig,
  *     hbk_symfony?: HbkSymfonyConfig,
  *     ai?: AiConfig,
@@ -2386,6 +2395,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         maker?: MakerConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         liip_imagine?: LiipImagineConfig,
+ *         file_uploader?: FileUploaderConfig,
  *         url_alias?: UrlAliasConfig,
  *         hbk_symfony?: HbkSymfonyConfig,
  *         ai?: AiConfig,
@@ -2410,6 +2420,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         liip_imagine?: LiipImagineConfig,
+ *         file_uploader?: FileUploaderConfig,
  *         url_alias?: UrlAliasConfig,
  *         hbk_symfony?: HbkSymfonyConfig,
  *         ai?: AiConfig,
@@ -2435,6 +2446,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         liip_imagine?: LiipImagineConfig,
+ *         file_uploader?: FileUploaderConfig,
  *         url_alias?: UrlAliasConfig,
  *         hbk_symfony?: HbkSymfonyConfig,
  *         ai?: AiConfig,

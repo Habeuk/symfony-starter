@@ -51,6 +51,7 @@ et `habeuk/ai-agent-bundle`.
 | Affichage d'une colonne | `Attribute\ColumnLabel` + `Enum\ColumnType` | libellé en dur dans le front |
 | Filtrage par droits en requête | `Security\QueryFilter\*` | `if ($user->hasRole(...))` en SQL |
 | Mapping entité ↔ DTO | `Service\DtoMapper` | `json_decode()` / conversions manuelles |
+| Recherche texte (`LIKE`) | `App\Service\Search\SearchText` + DQL `UNACCENT_LOWER()` (starter) | `LOWER(col) LIKE '%' . $saisie . '%'` (accents, jokers non échappés) |
 
 **Règle** : si le socle fournit une brique, on l'utilise telle quelle. Si elle est
 inadaptée, on la fait évoluer **dans le socle**, on ne la duplique pas dans `src/`.
@@ -93,6 +94,9 @@ Chaque fichier de test fait l'objet d'une fiche Markdown, rangée **par domaine,
 
 ### Squelette obligatoire
 
+> Raccourci : `php bin/generate-entity.php spec.json` produit les cinq fichiers d'une entité (Entity, DTO, FormType, Repository, VisibilityFilter) déjà conformes
+> (voir [features/Outillage/generateur-entite.md](features/Outillage/generateur-entite.md)).
+
 Toute entité applicative :
 
 1. `extends Habeuk\HbkSymfony\Shared\Doctrine\AbstractBaseEntity`
@@ -115,14 +119,19 @@ Toute entité applicative :
 | Trait | Quand l'utiliser | Contrainte |
 | --- | --- | --- |
 | `TimestampableTrait` | dès que la donnée est datée | dates renseignées par les callbacks ; `#[ORM\HasLifecycleCallbacks]` obligatoire |
-| `UuidTrait` | donnée exposée en URL ou exportée (RGPD, API publique) | ajoute `uuid` unique, généré en `PrePersist` |
+| `UuidTrait` | **par défaut sur toute entité métier ou de contenu** (migration de contenus entre environnements, seeds, URL, API, export) | ajoute `uuid` unique, généré en `PrePersist` s'il est vide ; `setUuid()` impose un UUID fixe (seeds) ; `#[ORM\HasLifecycleCallbacks]` obligatoire |
 | `OwnerTrait` | donnée rattachée à un utilisateur | implique `OwnerInterface` + filtre de visibilité |
 | `StatusTrait` | activation / désactivation | ⚠ `status` vaut **`false`** par défaut → forcer la valeur voulue dans le constructeur |
 
 ### Clé primaire
 
 - `int` auto-incrémenté, hérité de `AbstractBaseEntity` — **convention par défaut**.
-- Ajouter `UuidTrait` si l'entité est exposée publiquement (URL, API) ou exportée.
+- `UuidTrait` est **obligatoire sur presque toutes les entités** : il fournit l'identifiant stable qui permet de
+  migrer des contenus d'un environnement à l'autre et de rejouer les seeds sans doublon (les seeds fixent l'UUID
+  dans leur YAML et retrouvent l'enregistrement par `uuid` — voir `app:seed:users`).
+- Exceptions (données techniques, éphémères ou dérivées) : `RefreshToken`, `AuditLog`.
+- Sur une table déjà remplie, la migration ajoute la colonne en nullable, la remplit (`gen_random_uuid()`), puis la
+  passe en `NOT NULL`.
 
 ### Nommage
 
@@ -231,6 +240,24 @@ Conséquences pratiques :
 - entité **sans propriétaire** (référentiel, contenu public) → **créer un
   `AbstractQueryVisibilityFilter` dédié** dans `src/Security/QueryFilter/Entity/`.
   Il est pris en compte automatiquement (tag `app.query_visibility_filter`) ;
+- choisir la classe parente du filtre selon la nature de la donnée :
+
+  | Donnée | Parente (bundle `Habeuk\HbkSymfony\Security\QueryFilter`) | Effet |
+  | --- | --- | --- |
+  | Contenu métier (annonce, produit, commande…) que l'équipe doit pouvoir consulter (modération, support) | `AdminReadableVisibilityFilter` | Administrateur : tout ; membre : `applyForMember()` (par défaut, ses contenus) |
+  | Donnée privée (messagerie, notifications, favoris, préférences) | `Entity\AbstractQueryVisibilityFilter` | Titulaire seulement, administrateurs compris |
+
+  ```php
+  final readonly class ArticleVisibilityFilter extends AdminReadableVisibilityFilter {
+    public function supports(string $entityClass): bool {
+      return $entityClass === Article::class;
+    }
+    // Facultatif : autre règle pour les membres (ex. articles publiés + les siens).
+    // protected function applyForMember(QueryBuilder $qb, BaseUser $user, string $rootAlias, string $entityClass): void { … }
+  }
+  ```
+
+  Ces filtres ne s'appliquent qu'au CRUD générique : une API métier écrit ses propres requêtes ;
 - les tests d'accès **ne s'écrivent pas à la main** dans les contrôleurs : on s'appuie
   sur `EntityAccessChecker`.
 

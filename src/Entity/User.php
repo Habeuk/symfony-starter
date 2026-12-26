@@ -32,6 +32,10 @@ use Habeuk\HbkSymfony\Shared\Doctrine\Traits\ {
 #[ORM\UniqueConstraint(name: 'UNIQ_USER_EMAIL', fields: [
   'email'
 ])]
+// Filtre « suspendus » de la liste d'administration.
+#[ORM\Index(name: 'IDX_USER_SUSPENDED_AT', columns: [
+  'suspended_at'
+])]
 #[MenuFrontendConfig(enabled: true, label: "Utilisateurs", entity: "User", icon: "pi pi-user", order: 1, permissions: [
   PermissionEnum::VIEW,
   PermissionEnum::CREATE,
@@ -55,6 +59,26 @@ class User extends BaseUser {
   private array $roles = [
     Role::ROLE_USER
   ];
+  
+  // =========================================================================
+  // SUSPENSION PAR UN ADMINISTRATEUR (App\Service\User\UserSuspensionService)
+  // =========================================================================
+  public const SUSPENSION_REASON_MAX_LENGTH = 1000;
+  
+  /** null = compte non suspendu. */
+  #[ORM\Column(nullable: true)]
+  private ?\DateTimeImmutable $suspendedAt = null;
+  
+  /** null avec suspendedAt renseigné = suspension sans limite de durée. */
+  #[ORM\Column(nullable: true)]
+  private ?\DateTimeImmutable $suspendedUntil = null;
+  
+  #[ORM\Column(type: Types::TEXT, nullable: true)]
+  private ?string $suspensionReason = null;
+  
+  #[ORM\ManyToOne(targetEntity: self::class)]
+  #[ORM\JoinColumn(name: 'suspended_by_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+  private ?User $suspendedBy = null;
   
   /**
    *
@@ -126,5 +150,56 @@ class User extends BaseUser {
     }
     catch (\Throwable $e) {}
     throw new \InvalidArgumentException(sprintf('Valeur/libellé "%s" invalide. Valeurs acceptées : %s', $role_string, implode(', ', Role::values())));
+  }
+  
+  // =========================================================================
+  // SUSPENSION
+  // =========================================================================
+  
+  /**
+   * Vrai si le compte est suspendu à la date donnée (maintenant par défaut) :
+   * une suspension datée prend fin seule.
+   */
+  public function isSuspended(?\DateTimeImmutable $now = null): bool {
+    if ($this->suspendedAt === null) {
+      return false;
+    }
+    return $this->suspendedUntil === null || $this->suspendedUntil > ($now ?? new \DateTimeImmutable());
+  }
+  
+  /**
+   * Suspend le compte ; les règles (auteur, cible, motif, date) sont vérifiées
+   * par App\Service\User\UserSuspensionService.
+   */
+  public function suspend(User $by, string $reason, ?\DateTimeImmutable $until = null, ?\DateTimeImmutable $now = null): static {
+    $this->suspendedAt = $now ?? new \DateTimeImmutable();
+    $this->suspendedUntil = $until;
+    $this->suspensionReason = mb_substr(trim($reason), 0, self::SUSPENSION_REASON_MAX_LENGTH);
+    $this->suspendedBy = $by;
+    return $this;
+  }
+  
+  public function reactivate(): static {
+    $this->suspendedAt = null;
+    $this->suspendedUntil = null;
+    $this->suspensionReason = null;
+    $this->suspendedBy = null;
+    return $this;
+  }
+  
+  public function getSuspendedAt(): ?\DateTimeImmutable {
+    return $this->suspendedAt;
+  }
+  
+  public function getSuspendedUntil(): ?\DateTimeImmutable {
+    return $this->suspendedUntil;
+  }
+  
+  public function getSuspensionReason(): ?string {
+    return $this->suspensionReason;
+  }
+  
+  public function getSuspendedBy(): ?User {
+    return $this->suspendedBy;
   }
 }

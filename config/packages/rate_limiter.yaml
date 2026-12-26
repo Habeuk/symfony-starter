@@ -1,0 +1,23 @@
+# Limites anti-abus des routes publiques de création de compte.
+# Les clés sont l'adresse IP et, quand la route en reçoit une, l'adresse e-mail
+# (en minuscules). Au-delà : réponse 429. Voir docs/features/Comptes/inscription.md.
+framework:
+    rate_limiter:
+        # POST /api/user/register : 5 inscriptions / heure par IP.
+        registration_ip:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+
+        # POST /api/user/resend-verification : 5 demandes / heure par IP…
+        verification_resend_ip:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 hour'
+
+        # … et 3 demandes / heure par adresse e-mail.
+        verification_resend_email:
+            policy: 'sliding_window'
+            limit: 3
+            interval: '1 hour'
+

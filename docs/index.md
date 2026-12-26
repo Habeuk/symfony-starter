@@ -77,7 +77,15 @@ docs/features/
 - Un dossier `features/<Domaine>/` par domaine métier (ex. `User`, `Invoice`, `Catalog`…).
 - Chaque domaine possède son propre `index.md` et son propre `CHANGELOG.md`.
 
-*Domaines documentés :* aucun pour le moment.
+*Domaines documentés :*
+
+| Domaine | Contenu |
+| --- | --- |
+| [`Audit`](features/Audit/index.md) | Journal d'activité (brique du starter) |
+| [`Comptes`](features/Comptes/index.md) | Inscription et activation par lien, suspension des comptes (brique du starter) |
+| [`Reglages`](features/Reglages/index.md) | Réglages de l'instance et données d'amorçage (brique du starter) |
+| [`Recherche`](features/Recherche/index.md) | Recherche insensible à la casse et aux accents (brique du starter) |
+| [`Outillage`](features/Outillage/index.md) | Générateur d'entité, `member_url()`, gabarit de page, profils d'envoi, worker Messenger |
 
 ---
 
@@ -133,6 +141,8 @@ docs/
 │   └── _TEMPLATE.md         # Modèle de fiche technique
 ├── tests/
 │   └── _TEMPLATE.md         # Modèle de fiche de test
+├── deploiement/
+│   └── messenger-worker.service  # Modèle d'unité systemd du worker
 └── fonctionnel/             # À créer : référentiel fonctionnel
 ```
 

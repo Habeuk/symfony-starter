@@ -1,0 +1,9 @@
+{# E-mail au titulaire d'un compte réactivé (App\Service\User\AccountSuspensionMailer).
+   Variables : userName (ou null) ; subject, email_from_name (SendMails). #}
+{% extends 'emails/account/_layout.html.twig' %}
+
+{% block title %}Votre compte est réactivé{% endblock %}
+
+{% block body %}
+  <p style="margin:0;">Votre compte {{ email_from_name|default('') }} est de nouveau actif : vous pouvez vous connecter.</p>
+{% endblock %}

@@ -20,6 +20,10 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+        dql:
+            string_functions:
+                # Recherche insensible à la casse et aux accents : voir App\Service\Search\SearchText.
+                UNACCENT_LOWER: App\Doctrine\Dql\UnaccentLower
 
 when@test:
     doctrine:

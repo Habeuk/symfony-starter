@@ -1,0 +1,26 @@
+# Profils d'envoi de fichiers (habeuk/file-uploader-bundle).
+#
+# Chaque règle n'est écrite qu'ici : FilesUploadJsType (option « profile ») en tire ce qu'il
+# envoie au navigateur, et la route POST /api/file-uploader/upload/{profil} l'applique côté
+# serveur. Le fichier est enregistré avec type = nom du profil.
+#
+# Profils génériques ; chaque projet ajoute les siens (photo d'annonce, vidéo…) et peut brancher
+# un traitement propre (réencodage, contrôle) sur l'événement FileUploadEvent.
+file_uploader:
+    profiles:
+        # Images (illustrations, logos, diaporama…).
+        image:
+            max_size: 5M
+            mime_types: [image/jpeg, image/png, image/webp, image/avif]
+        # Documents bureautiques.
+        document:
+            max_size: 10M
+            mime_types:
+                - application/pdf
+                - application/msword
+                - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+                - application/vnd.ms-excel
+                - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+                - application/vnd.oasis.opendocument.text
+                - application/vnd.oasis.opendocument.spreadsheet
+                - text/csv

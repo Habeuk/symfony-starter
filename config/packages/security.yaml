@@ -15,13 +15,6 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
-        # #############################################################
-        # Aucune verification sur les routes permettant l'inscription.
-        auth_public_api:
-            pattern: ^/api/auth/(identify|verify-code|verify-link|resend-code)
-            stateless: true
-            security: false
-
         # Firewall pour l'API login
         login_api:
             pattern: ^/api/(login_check)
@@ -33,8 +26,13 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # Limite les essais de mot de passe (par identifiant et par IP).
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+                cache_pool: 'cache.rate_limiter'
             # Verifie si le compte de l'utilisateur est activé'.'
-            user_checker: Habeuk\HbkSymfony\Security\UserChecker
+            user_checker: App\Security\UserChecker
             # Pour le développement, on peut laisser sans authentification
             # security: false
         # protection de toutes les routes derriere l'API.
@@ -46,9 +44,9 @@ security:
             security: false
 
         ###############
-        # authorise la creation de compte
+        # authorise la creation de compte et le renvoi du lien d'activation
         register_api:
-            pattern: ^/api/user/register
+            pattern: ^/api/user/(register|resend-verification)$
             stateless: true
             security: false
 
@@ -65,7 +63,7 @@ security:
             entry_point: jwt
             jwt: ~
             # Verifie si le compte de l'utilisateur est activé'.'
-            user_checker: Habeuk\HbkSymfony\Security\UserChecker
+            user_checker: App\Security\UserChecker
             # refresh token
             refresh_jwt:
                 check_path: /api/token/refresh
@@ -92,7 +90,7 @@ security:
                 interval: '25 minutes'
                 cache_pool: 'cache.rate_limiter'
             # Verifie si le compte de l'utilisateur est activé'.'
-            user_checker: Habeuk\HbkSymfony\Security\UserChecker
+            user_checker: App\Security\UserChecker
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -102,8 +100,7 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        - { path: ^/api/auth/(identify|verify-code|verify-link|resend-code), roles: PUBLIC_ACCESS }
-        - { path: ^/api/user/register, roles: PUBLIC_ACCESS }
+        - { path: ^/api/user/(register|resend-verification)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/form-fields/User/create, roles: PUBLIC_ACCESS }
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
@@ -112,6 +109,8 @@ security:
         - { path: ^/api/login_check, roles: PUBLIC_ACCESS }
         - { path: ^/api/token/refresh, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: [ROLE_ADMIN] }
+        # API d'administration : défense en profondeur, en plus de #[IsGranted('ROLE_ADMIN')].
+        - { path: ^/api/admin, roles: [ROLE_ADMIN] }
         - { path: ^/api, roles: [ROLE_USER] }
 
 when@test:
